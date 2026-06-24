@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Patient Management System</title>
+</head>
+
+<body>
+
+    <form>
+
+        
+        <h1>Create Patient<h1>
+            <input id="id" placeholder="Patient ID"><br>
+            
+            <input id="name" placeholder="Name"><br>
+            
+            <input id="city" placeholder="City"><br>
+            
+            <input id="age" placeholder="Age"><br>
+
+            <input id="gender" placeholder="gender"><br>
+            
+            <input id="height" placeholder="Height"><br>
+            
+            <input id="weight" placeholder="Weight"><br>
+            
+            
+            <button type="button" onclick="createPatient(event)">
+                Create Patient
+            </button>
+
+            <button type="button" onclick="updatePatient(event)">
+                Update Patient
+            </button>
+        </form>
+    
+    <p id="result"></p>
+
+    <script>
+
+        async function createPatient(event){
+            const patient = {
+
+                id: document.getElementById("id").value,
+                name: document.getElementById("name").value,
+                city: document.getElementById("city").value,
+                age: Number(document.getElementById("age").value),
+                gender: document.getElementById("gender").value,
+                height: Number(document.getElementById("height").value),
+                weight: Number(document.getElementById("weight").value),
+            };
+            const response = await fetch("http://127.0.0.1:8000/create",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":"application/json"
+                    },
+                    body: JSON.stringify(patient)
+                }
+            );
+            const result = await response.json();
+            document.getElementById("result").innerText = result.message;
+        }
+
+        async function updatePatient(event) {
+
+    event.preventDefault();
+
+    const patientId = document.getElementById("id").value;
+
+    const patient = {
+        name: document.getElementById("name").value,
+        city: document.getElementById("city").value,
+        age: Number(document.getElementById("age").value),
+        gender: document.getElementById("gender").value.toLowerCase(),
+        height: Number(document.getElementById("height").value),
+        weight: Number(document.getElementById("weight").value)
+    };
+
+    const response = await fetch(
+        `http://127.0.0.1:8000/edit/${patientId}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(patient)
+        }
+    );
+
+    const result = await response.json();
+
+    console.log("Status:", response.status);
+    console.log(result);
+
+    if (response.ok) {
+        document.getElementById("result").innerText =
+            result.message;
+    } else {
+        document.getElementById("result").innerText =
+            JSON.stringify(result);
+    }
+}
+    </script>
+
+    <!-- <button onclick="getPatient()">
+        View Patients
+    </button>
+
+    <div id="patients"></div>
+    async function getPatient(){
+        const response = await fetch("http://127.0.0.1:8000/patients");
+
+        const data = await response.json();
+
+        console.log(data);
+    } -->
+</body>
+</html>
